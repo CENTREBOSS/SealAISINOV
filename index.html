@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberAI | Professional Chat</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FFD700; /* Oltin sariq */
+            --bg-dark: #0A0A0A; /* To'q qora */
+            --card-bg: #1A1A1A;
+            --text-light: #EDEDED;
+            --accent: #FFC107;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Fon animatsiyasi */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,215,0,0.05) 0%, transparent 70%);
+            animation: moveBg 15s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes moveBg {
+            0% { transform: translate(-25%, -25%); }
+            100% { transform: translate(0%, 0%); }
+        }
+
+        .chat-container {
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5), 0 0 10px rgba(255,215,0,0.1);
+            position: relative;
+        }
+
+        /* Header */
+        .chat-header {
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.05);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .chat-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .status { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+        .status-dot { width: 10px; height: 10px; background: #00FF00; border-radius: 50%; box-shadow: 0 0 10px #00FF00; }
+
+        /* Chat maydoni */
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 5px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--primary);
+            color: #000;
+            font-weight: 600;
+            border-bottom-right-radius: 2px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-bottom-left-radius: 2px;
+        }
+
+        /* Input qismi */
+        .chat-input-area {
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            border-radius: 0 0 20px 20px;
+        }
+
+        input {
+            flex: 1;
+            background: #2A2A2A;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(255,215,0,0.2); }
+
+        .send-btn {
+            background: var(--primary);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Yuklanish animatsiyasi */
+        .typing {
+            font-size: 0.8rem;
+            color: var(--primary);
+            display: none;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h2><i class="fas fa-robot"></i> CYBER AI</h2>
+        <div class="status">
+            <div class="status-dot"></div>
+            Tizim Onlayn
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="message ai-message">
+            Salom! Men sizning aqlli yordamchingizman. Sizga qanday yordam bera olaman?
+        </div>
+    </div>
+
+    <div id="typing" class="typing" style="padding-left: 25px;">
+        <i class="fas fa-circle-notch fa-spin"></i> AI o'ylamoqda...
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="Xabaringizni yozing..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const typingIndicator = document.getElementById('typing');
+
+    // Render.com dagi manzilingizni shu yerga qo'ying!
+    const BACKEND_URL = "https://sealai-pro.onrender.com/chat";
+
+    
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        addMessage(message, 'user');
+        userInput.value = '';
+
+        typingIndicator.style.display = 'block';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetch(BACKEND_URL, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            console.log("Backend javobi:", data);
+
+            // Xatolik bo'lsa JSON ichidagi errorni chiqaramiz
+            if (data.error) {
+                addMessage("Xato: " + data.error, 'ai');
+            } else {
+                const aiAnswer = data.reply || "Kechirasiz, javob bo'sh qaytdi.";
+                addMessage(aiAnswer, 'ai');
+            }
+        } catch (error) {
+            console.error("Ulanish xatosi:", error);
+            addMessage("Backend ulanishida xatolik! (Render uyg'onayotgan bo'lishi mumkin)", 'ai');
+        } finally {
+            typingIndicator.style.display = 'none';
+        }
+    }
+
+    function addMessage(text, sender) {
+        const div = document.createElement('div');
+        div.classList.add('message');
+        div.classList.add(sender === 'user' ? 'user-message' : 'ai-message');
+        div.innerText = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
